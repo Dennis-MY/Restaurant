@@ -1,0 +1,24 @@
+{
+  "name": "restaurante-orden-directa",
+  "version": "1.0.0",
+  "description": "Sistema de pedidos en tiempo real para restaurante con React, Vite y Firebase Firestore.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "firebase": "^11.3.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.1.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.1.0"
+  },
+  "license": "MIT"
+}

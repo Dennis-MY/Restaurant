@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Menú: cualquiera puede leerlo; solo personal autenticado puede editar/borrar.
+    // (Nota: si usas la app sin Firebase Auth en modo desarrollo, cambia `isStaff()` según necesites).
+    function isStaff() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    match /menu/{dishId} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
+    match /meta/config {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
+    // Contador secuencial de órdenes: permite incrementar de 1 en 1 al crear pedido
+    match /meta/counters {
+      allow read: if true;
+      allow create: if request.resource.data.nextOrderNumber == 102;
+      allow update: if request.resource.data.nextOrderNumber == resource.data.nextOrderNumber + 1;
+    }
+
+    // Órdenes:
+    // - Clientes solo pueden leer órdenes y CREAR nuevas órdenes en estado 'pendiente'
+    // - Clientes NO pueden cambiar estado a 'preparando', 'lista' o 'entregada', ni borrar órdenes
+    match /orders/{orderId} {
+      allow read: if true;
+      allow create: if request.resource.data.status == 'pendiente'
+                    && request.resource.data.tableNumber is int
+                    && request.resource.data.tableNumber >= 1
+                    && request.resource.data.tableNumber <= 99
+                    && request.resource.data.items is list
+                    && request.resource.data.items.size() > 0;
+      allow update, delete: if isStaff();
+    }
+  }
+}
